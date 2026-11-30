@@ -70,3 +70,14 @@ def test_data_missing_values_for_categories_raises_exception():
     ]
     with pytest.raises(ValueError, match="inner dimensions of the data are different"):
         Data(data, labels)
+
+@pytest.mark.parametrize("values", [[1000], [1000, 1000], [[1000]], [[1000], [1000]]])
+def test_normalize_positive_constant_values(values):
+    data = Data(values, [str(i) for i in range(len(values))])
+    expected = [[10.0] for _ in values] if isinstance(values[0], list) else [10.0] * len(values)
+    assert data.normalize(10) == expected
+
+
+@pytest.mark.parametrize("values", [[0], [[0]], [[0], [0]]])
+def test_normalize_zero_values(values):
+    assert Data(values, [str(i) for i in range(len(values))]).normalize(10) == values
