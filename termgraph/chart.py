@@ -406,6 +406,8 @@ class VerticalChart(Chart):
         for i in range(len(self.data.labels)):
             values = self.data.data[i]
             num_blocks = self.normal_data[i]
+            if not isinstance(values, list):
+                values, num_blocks = [values], cast(list, [num_blocks])
             for j in range(len(values)):
                 self._prepare_vertical(values[j], int(num_blocks[j]))
 
