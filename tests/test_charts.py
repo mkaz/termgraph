@@ -83,6 +83,12 @@ def test_verticalchart_draws_correctly():
     assert "10" in output
     assert "20" in output
 
+def test_verticalchart_accepts_flat_data(capsys):
+    VerticalChart(Data([1, 2], ["A", "B"]), Args(width=2)).draw()
+    flat = capsys.readouterr().out
+    VerticalChart(Data([[1], [2]], ["A", "B"]), Args(width=2)).draw()
+    assert flat == capsys.readouterr().out
+
 def test_custom_tick_appears_in_output():
     labels = ["A", "B"]
     data_values = [[10], [20]]
