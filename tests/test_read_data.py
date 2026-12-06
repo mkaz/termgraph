@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from io import StringIO
 from unittest.mock import patch
 
@@ -155,3 +158,28 @@ def test_read_data_custom_delimiter():
     assert labels == ["Label One", "Label Two", "Label Three"]
     assert data == [[10.5, 20.3, 15.8], [25.0, 18.5, 30.2], [12.1, 22.7, 19.4]]
     assert colors == []
+
+
+def test_data_file_is_read_as_utf8(tmp_path):
+    """Labels in a UTF-8 data file don't depend on the locale encoding."""
+    input_file = tmp_path / "data.txt"
+    input_file.write_text(
+        "caf\u00e9 \U0001f525 1\n\u0142\u00f3d\u017a 2\n", encoding="utf-8"
+    )
+    code = (
+        "import sys; from termgraph.data import Data; "
+        "print(ascii(Data.from_file(sys.argv[1], {}).labels))"
+    )
+    # An ASCII locale on Linux; the ANSI code page (e.g. cp1252) on Windows.
+    env = dict(os.environ, LC_ALL="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0")
+    result = subprocess.run(
+        [sys.executable, "-c", code, str(input_file)],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=15,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    labels = ["caf\u00e9 \U0001f525", "\u0142\u00f3d\u017a"]
+    assert result.stdout.strip() == ascii(labels)

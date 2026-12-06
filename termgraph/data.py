@@ -82,7 +82,7 @@ class Data:
         data: list = []
 
         try:
-            with (sys.stdin if stdin else Path(filename).open()) as f:
+            with (sys.stdin if stdin else Path(filename).open(encoding="utf-8")) as f:
                 for line in f:
                     line = line.strip()
                     if line and not line.startswith("#"):
