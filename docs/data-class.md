@@ -38,7 +38,7 @@ The constructor validates that:
 ### File and standard-input parsing
 
 `Data.from_file(filename, args)` reads a file, or standard input when `filename`
-is `"-"`. The CLI uses the same parser. For example:
+is `"-"`. Files are read as UTF-8. The CLI uses the same parser. For example:
 
 ```python
 data = Data.from_file("counts.dat", {"delim": ","})
