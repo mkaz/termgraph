@@ -80,6 +80,13 @@ class Chart:
 
         raise NotImplementedError()
 
+    def _get_colors(self) -> list | None:
+        """Return the colors option with color names replaced by their ANSI codes."""
+        colors = self.args.get_arg("colors")
+        if not isinstance(colors, list):
+            return None
+        return [AVAILABLE_COLORS.get(color, color) for color in colors]
+
     def _print_header(self) -> None:
         title = self.args.get_arg("title")
 
@@ -88,11 +95,11 @@ class Chart:
             print(f"# {title}\n")
 
         if len(self.data.categories) > 0:
-            colors = self.args.get_arg("colors")
+            colors = self._get_colors()
 
             # Print categories' names above the graph.
             for i in range(len(self.data.categories)):
-                if colors is not None and isinstance(colors, list):
+                if colors is not None:
                     sys.stdout.write(f"\033[{colors[i]}m")  # Start to write colorized.
 
                 sys.stdout.write(f"{self.tick} {self.data.categories[i]} ")
@@ -206,12 +213,7 @@ class BarChart(HorizontalChart):
         """Draws the chart"""
         self._print_header()
 
-        colors = (
-            self.args.get_arg("colors")
-            if self.args.get_arg("colors") is not None
-            else [None]
-            * (self.data.dims[1] if self.data.dims and len(self.data.dims) > 1 else 1)
-        )
+        colors = self._get_colors()
 
         val_min = self.data.find_min()
 
@@ -258,7 +260,7 @@ class BarChart(HorizontalChart):
                     # remove leading " " from format_value
                     tail = tail.lstrip()
 
-                if colors and isinstance(colors, list) and j < len(colors):
+                if colors and j < len(colors):
                     color = colors[j]
                 else:
                     color = None
@@ -330,10 +332,8 @@ class StackedChart(HorizontalChart):
         """Draws the stacked chart"""
         self._print_header()
 
-        colors_arg = self.args.get_arg("colors")
-        if isinstance(colors_arg, list):
-            colors = colors_arg
-        else:
+        colors = self._get_colors()
+        if colors is None:
             colors = [None] * (
                 self.data.dims[1] if self.data.dims and len(self.data.dims) > 1 else 1
             )
@@ -400,8 +400,8 @@ class VerticalChart(Chart):
         """Draws the vertical chart"""
         self._print_header()
 
-        colors = self.args.get_arg("colors")
-        color = colors[0] if colors and isinstance(colors, list) else None
+        colors = self._get_colors()
+        color = colors[0] if colors else None
 
         for i in range(len(self.data.labels)):
             values = self.data.data[i]
@@ -472,11 +472,7 @@ class HistogramChart(Chart):
         """Draws the histogram chart"""
         self._print_header()
 
-        colors_arg = self.args.get_arg("colors")
-        if isinstance(colors_arg, list):
-            colors = colors_arg
-        else:
-            colors = [None]
+        colors = self._get_colors()
 
         val_min = self.data.find_min()
         val_max = self.data.find_max()
