@@ -314,3 +314,14 @@ def test_stackedchart_longest_bar_fits_width():
 def test_stackedchart_bar_lengths_follow_totals():
     assert _stacked_bar_lengths([[1, 1], [2, 2]], width=20) == [10, 20]
     assert _stacked_bar_lengths([[30, 10], [10, 30]], width=8) == [8, 8]
+
+
+@pytest.mark.parametrize("bins", [3, 5, 12, 30])
+def test_histogram_counts_every_value(bins, capsys):
+    data = Data([[i / 10] for i in range(1, 101)], [str(i) for i in range(1, 101)])
+
+    HistogramChart(data, Args(bins=bins, no_readable=True, format="{:.0f}")).draw()
+
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == bins
+    assert sum(int(line.split()[-1]) for line in lines) == 100

@@ -490,18 +490,12 @@ class HistogramChart(Chart):
             bins_count = bins_arg
         else:
             bins_count = 5  # default
-        class_width = class_range / bins_count
-
-        border = float(class_min)
-        borders = []
-        max_len = len(str(border))
-
-        for b in range(bins_count + 1):
-            borders.append(border)
-            len_border = len(str(border))
-            max_len = max(max_len, len_border)
-            border += class_width
-            border = round(border, 1)
+        # Only the labels are rounded, so that no value falls outside the borders.
+        borders = [
+            (class_min * bins_count + class_range * b) / bins_count
+            for b in range(bins_count + 1)
+        ]
+        max_len = max(len(str(round(border, 1))) for border in borders)
 
         # Count num of data via border
         count_list = []
@@ -539,7 +533,10 @@ class HistogramChart(Chart):
                 color = None
 
             if not self.args.get_arg("no_labels"):
-                print(f"{start_border:{max_len}} – {end_border:{max_len}}: ", end="")
+                print(
+                    f"{round(start_border, 1):{max_len}} – {round(end_border, 1):{max_len}}: ",
+                    end="",
+                )
 
             num_blocks = normal_counts[i]
 
