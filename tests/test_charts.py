@@ -4,6 +4,7 @@ from termgraph.args import Args
 from termgraph.chart import (
     BarChart,
     Chart,
+    Colors,
     HistogramChart,
     HorizontalChart,
     StackedChart,
@@ -314,3 +315,23 @@ def test_stackedchart_longest_bar_fits_width():
 def test_stackedchart_bar_lengths_follow_totals():
     assert _stacked_bar_lengths([[1, 1], [2, 2]], width=20) == [10, 20]
     assert _stacked_bar_lengths([[30, 10], [10, 30]], width=8) == [8, 8]
+
+
+@pytest.mark.parametrize("chart_type", [BarChart, StackedChart, VerticalChart, HistogramChart])
+def test_color_names_match_color_codes(
+    chart_type: type[Chart], capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = Data([[3, 2], [1, 4]], ["A", "B"], ["x", "y"])
+
+    chart_type(data, Args(width=5, colors=[Colors.Red, Colors.Blue])).draw()
+    expected = capsys.readouterr().out
+    chart_type(data, Args(width=5, colors=["red", "blue"])).draw()
+
+    assert "\033[91m" in expected
+    assert capsys.readouterr().out == expected
+
+
+def test_ansi_code_strings_are_unchanged(capsys: pytest.CaptureFixture[str]) -> None:
+    BarChart(Data([[3]], ["A"]), Args(width=3, colors=["38;5;208"])).draw()
+
+    assert "\033[38;5;208m" in capsys.readouterr().out
