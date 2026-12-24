@@ -46,3 +46,19 @@ def test_cli_closed_stdout_pipe(tmp_path, rows, options):
         os.close(write_fd)
     assert result.returncode == 1
     assert result.stderr == ""
+
+
+def test_cli_piped_output_with_legacy_encoding(tmp_path):
+    import os
+    import subprocess
+
+    data = tmp_path / "data.dat"
+    data.write_text("a 1\nb 2\n", encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, "-m", "termgraph.termgraph", str(data)],
+        capture_output=True,
+        env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "▇" in result.stdout.decode("utf-8")
