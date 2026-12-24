@@ -58,6 +58,7 @@ def test_cli_piped_output_with_legacy_encoding(tmp_path):
         [sys.executable, "-m", "termgraph.termgraph", str(data)],
         capture_output=True,
         env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"},
+        check=False,
     )
 
     assert result.returncode == 0, result.stderr
