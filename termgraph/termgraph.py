@@ -286,12 +286,11 @@ def calendar_heatmap(data: dict, labels: list, args: dict) -> None:
     if args["custom_tick"]:
         tick_1 = tick_2 = tick_3 = tick_4 = args["custom_tick"]
 
-    # check if start day set, otherwise use one year ago
+    # check if start day set, otherwise start 52 weeks ago so this week is last
     if args["start_dt"]:
         start_dt = datetime.strptime(args["start_dt"], "%Y-%m-%d")
     else:
-        start = datetime.now()
-        start_dt = datetime(year=start.year - 1, month=start.month, day=start.day)
+        start_dt = datetime.now() - timedelta(weeks=52)
 
     # modify start date to be a Monday, subtract weekday() from day
     start_dt = start_dt - timedelta(start_dt.weekday())
