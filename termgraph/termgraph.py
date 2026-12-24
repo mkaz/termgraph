@@ -119,6 +119,14 @@ def init_args() -> dict:
 
 def main():
     """Main function."""
+    # A redirected or piped stdout on Windows uses a legacy code page that
+    # can't encode the bar characters.
+    try:
+        "▇▏".encode(sys.stdout.encoding or "utf-8")
+    except UnicodeEncodeError:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8")
+
     try:
         try:
             _run()
