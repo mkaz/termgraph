@@ -147,6 +147,8 @@ for details.
 
 Calendar Heatmap, expects first column to be date in yyyy-mm-dd
 
+Without `--start-dt`, the chart shows the current week and the 52 weeks before it.
+
 ```
 $ termgraph --calendar --start-dt 2017-07-01 data/cal.dat
 ```
