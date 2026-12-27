@@ -122,6 +122,27 @@ def test_fixed_scale_vertical_rendering(capsys):
     assert plain_output(capsys.readouterr().out).splitlines() == ["  #", "  #", "# #"]
 
 
+@pytest.mark.parametrize(
+    ("option", "expected"),
+    [
+        ("--label-before", ["A 0", "B 4  #"]),
+        ("--vertical", ["  #", "----", " 0   4", "----", "A  B"]),
+    ],
+)
+def test_fixed_scale_zero_draws_no_bar(option, expected):
+    result = run_cli(
+        "--scale", "4", option, "--custom-tick", "#", "--format", "{:g}", data="A 0\nB 4\n"
+    )
+    assert result.returncode == 0, result.stderr
+    assert [line.rstrip() for line in plain_output(result.stdout).splitlines()] == expected
+
+
+def test_fixed_scale_all_zero_vertical_keeps_labels(capsys):
+    chart = VerticalChart(Data([[0], [0]], ["A", "B"]), Args(scale=4, no_values=True))
+    chart.draw()
+    assert plain_output(capsys.readouterr().out).strip().splitlines() == ["----", "A  B"]
+
+
 @pytest.mark.parametrize("chart_type", [BarChart, StackedChart, VerticalChart])
 def test_fixed_scale_rejects_different_scale_api(chart_type):
     with pytest.raises(ValueError, match="different_scale"):

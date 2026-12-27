@@ -155,7 +155,10 @@ class HorizontalChart(Chart):
             num_blocks=int(num_blocks),
             val_min=float(val_min),
             color=color,
-            zero_as_small_tick=bool(self.args.get_arg("label_before")),
+            zero_as_small_tick=(
+                self.args.get_arg("scale") is None
+                and bool(self.args.get_arg("label_before"))
+            ),
             tick=self.tick,
         )
 
@@ -393,6 +396,9 @@ class VerticalChart(Chart):
 
         if num_blocks > 0:
             self.vertical_list.append(self.tick * num_blocks)
+        elif self.args.get_arg("scale") is not None:
+            # Keep the row for labels and values even when every bar is empty.
+            self.vertical_list.append(" ")
         else:
             self.vertical_list.append(SM_TICK)
 
