@@ -88,9 +88,7 @@ class Data:
                     if line and not line.startswith("#"):
                         # Line contains categories.
                         if line.startswith("@"):
-                            cols = line.split(delim)
-                            cols[0] = cols[0].replace("@ ", "")
-                            categories = cols
+                            categories = line[1:].lstrip().split(delim)
 
                         # Line contains label and values.
                         else:
