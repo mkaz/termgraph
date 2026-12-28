@@ -3,6 +3,15 @@ import pytest
 from termgraph.data import Data
 
 
+def test_space_delimited_header_excludes_category_marker(tmp_path):
+    source = tmp_path / "series.dat"
+    source.write_text("@ Boys Girls\n2001 20 40\n")
+
+    chart_data = Data.from_file(str(source), {"delim": " "})
+
+    assert chart_data.categories == ["Boys", "Girls"]
+
+
 def test_find_min_returns_lowest_value():
     data_values = [[183.32], [231.23], [16.43], [50.21], [508.97], [212.05], [1.0]]
     labels = [str(i) for i in range(len(data_values))]
