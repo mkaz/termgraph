@@ -140,11 +140,12 @@ args = Args(no_values=True)  # Show only bars
 ```
 
 #### `label_before` (bool, default: False)
-Display labels before the bars instead of to the left with colons.
+Display numeric values before the bars in horizontal and stacked bar charts,
+without a colon after the row label.
 
 ```python
 args = Args(label_before=True)
-# Changes "Label: ████" to "Label ████"
+# Changes "Label: ████ 42" to "Label 42  ████"
 ```
 
 ### Chart Layout

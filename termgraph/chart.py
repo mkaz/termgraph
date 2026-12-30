@@ -329,6 +329,7 @@ class StackedChart(HorizontalChart):
     def draw(self) -> None:
         """Draws the stacked chart"""
         self._print_header()
+        label_before = bool(self.args.get_arg("label_before"))
 
         colors_arg = self.args.get_arg("colors")
         if isinstance(colors_arg, list):
@@ -346,12 +347,18 @@ class StackedChart(HorizontalChart):
                 # Hide the labels.
                 label = ""
             else:
-                label = f"{self.data.labels[i]:<{self.data.find_max_label_length()}}: "
+                label = f"{self.data.labels[i]:<{self.data.find_max_label_length()}}"
+                if not label_before:
+                    label += ": "
 
             if self.args.get_arg("space_between") and i != 0:
                 print()
 
-            print(label, end="")
+            tail = format_value(sum(self.data.data[i]), self.args)
+            if label_before:
+                print(label, tail.lstrip(), " ", end="")
+            else:
+                print(label, end="")
 
             values = self.data.data[i]
             num_blocks = normal_data[i]
@@ -366,12 +373,7 @@ class StackedChart(HorizontalChart):
                     tick=self.tick,
                 )
 
-                tail = format_value(
-                    sum(values),
-                    self.args
-                )
-
-            print(tail)
+            print("" if label_before else tail)
 
 
 class VerticalChart(Chart):
