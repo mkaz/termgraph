@@ -280,6 +280,76 @@ def test_no_values_with_suffix():
 
     run_for_all_charts(test)
 
+
+@pytest.mark.parametrize("label_before", [False, True])
+def test_stackedchart_value_position(label_before, capsys):
+    import re
+
+    chart = StackedChart(
+        Data([[10, 20], [30, 40]], ["A", "B"]),
+        Args(
+            width=10,
+            label_before=label_before,
+            no_readable=True,
+            format="{:.0f}",
+            custom_tick="X",
+        ),
+    )
+    chart.draw()
+    lines = re.sub(r"\x1b\[[0-9;]*m", "", capsys.readouterr().out).splitlines()
+    if label_before:
+        assert lines == ["A 30  XXXX", "B 70  XXXXXXXXXX"]
+    else:
+        assert lines == ["A: XXXX 30", "B: XXXXXXXXXX 70"]
+
+
+@pytest.mark.parametrize(
+    ("no_labels", "no_values"), [(True, False), (False, True), (True, True)]
+)
+def test_stackedchart_label_before_respects_hidden_parts(no_labels, no_values, capsys):
+    import re
+
+    chart = StackedChart(
+        Data([[10, 20]], ["A"]),
+        Args(
+            width=10,
+            label_before=True,
+            no_readable=True,
+            format="{:.0f}",
+            custom_tick="X",
+            no_labels=no_labels,
+            no_values=no_values,
+        ),
+    )
+    chart.draw()
+    output = re.sub(r"\x1b\[[0-9;]*m", "", capsys.readouterr().out).strip()
+    assert ":" not in output
+    assert ("A" in output) == (not no_labels)
+    assert ("30" in output) == (not no_values)
+    if not no_values:
+        assert output.index("30") < output.index("X")
+
+@pytest.mark.parametrize("no_labels", [False, True])
+@pytest.mark.parametrize("no_values", [False, True])
+def test_stackedchart_label_before_matches_single_series_barchart(
+    no_labels, no_values, capsys
+):
+    data = Data([[10], [20]], ["A", "BB"])
+    options = {
+        "width": 10,
+        "label_before": True,
+        "no_readable": True,
+        "format": "{:.0f}",
+        "custom_tick": "X",
+        "no_labels": no_labels,
+        "no_values": no_values,
+    }
+    BarChart(data, Args(**options)).draw()
+    expected = capsys.readouterr().out
+    StackedChart(data, Args(**options)).draw()
+    assert capsys.readouterr().out == expected
+
+
 def _stacked_bar_lengths(data_values, width):
     import io
     import re
